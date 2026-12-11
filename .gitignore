@@ -1,0 +1,10 @@
+bin/
+obj/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
+# Project exclude paths
+/UniversitySystem/wwwroot/lib/bootstrap/dist/
+/UniversitySystem/wwwroot/lib/jquery/dist/
+/UniversitySystem/wwwroot/lib/jquery-validation/dist/
+/UniversitySystem/wwwroot/lib/jquery-validation-unobtrusive/dist/
