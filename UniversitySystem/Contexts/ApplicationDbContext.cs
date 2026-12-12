@@ -1,21 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using UniversitySystem.Data;
 using UniversitySystem.Migrations;
 
-namespace UniversitySystem.Context;
+namespace UniversitySystem.Contexts;
 
-public partial class ApplicationDbContext : DbContext
-{
-    public ApplicationDbContext()
-    {
-    }
-
-    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-        : base(options)
-    {
-    }
-
+public partial class ApplicationDbContext 
+    : IdentityDbContext<ApplicationUser, IdentityRole<int>, int> {
     public virtual DbSet<Alert> Alerts { get; set; }
 
     public virtual DbSet<Course> Courses { get; set; }
@@ -33,15 +27,14 @@ public partial class ApplicationDbContext : DbContext
     public virtual DbSet<Semester> Semesters { get; set; }
 
     public virtual DbSet<Student> Students { get; set; }
-
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Server=127.0.0.1,1433;Database=University;User Id=sa;Password=CtBvAq2^PCj$Ug;TrustServerCertificate=True;");
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<Alert>(entity =>
-        {
+    
+    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+        : base(options) {
+    }
+    
+    protected override void OnModelCreating(ModelBuilder modelBuilder) {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<Alert>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Alerts__3214EC078B54D76B");
 
             entity.Property(e => e.AlertType).HasMaxLength(100);
@@ -54,8 +47,7 @@ public partial class ApplicationDbContext : DbContext
                 .HasConstraintName("FK__Alerts__StudentI__2A164134");
         });
 
-        modelBuilder.Entity<Course>(entity =>
-        {
+        modelBuilder.Entity<Course>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Courses__3214EC078F845D10");
 
             entity.Property(e => e.Code).HasMaxLength(10);
@@ -68,8 +60,7 @@ public partial class ApplicationDbContext : DbContext
                 .HasConstraintName("FK__Courses__Departm__2CF2ADDF");
         });
 
-        modelBuilder.Entity<Department>(entity =>
-        {
+        modelBuilder.Entity<Department>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Departme__3214EC07089839B6");
 
             entity.Property(e => e.Building).HasMaxLength(50);
@@ -79,8 +70,7 @@ public partial class ApplicationDbContext : DbContext
                 .IsUnicode(false);
         });
 
-        modelBuilder.Entity<Enrollment>(entity =>
-        {
+        modelBuilder.Entity<Enrollment>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Enrollme__3214EC077AE313B0");
 
             entity.Property(e => e.Status)
@@ -98,8 +88,7 @@ public partial class ApplicationDbContext : DbContext
                 .HasConstraintName("FK__Enrollmen__Stude__37703C52");
         });
 
-        modelBuilder.Entity<Grade>(entity =>
-        {
+        modelBuilder.Entity<Grade>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Grades__3214EC07447C2162");
 
             entity.Property(e => e.CourseWork).HasColumnType("decimal(5, 2)");
@@ -117,8 +106,7 @@ public partial class ApplicationDbContext : DbContext
                 .HasConstraintName("FK__Grades__Enrollme__3B40CD36");
         });
 
-        modelBuilder.Entity<Professor>(entity =>
-        {
+        modelBuilder.Entity<Professor>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Professo__3214EC07FE84062A");
 
             entity.HasIndex(e => e.PhoneNumber, "UQ__Professo__85FB4E38523CB2F9").IsUnique();
@@ -137,8 +125,7 @@ public partial class ApplicationDbContext : DbContext
                 .HasConstraintName("FK__Professor__Depar__2180FB33");
         });
 
-        modelBuilder.Entity<Section>(entity =>
-        {
+        modelBuilder.Entity<Section>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Sections__3214EC0749AD65AA");
 
             entity.Property(e => e.EnrolledCount).HasDefaultValue(0);
@@ -165,15 +152,13 @@ public partial class ApplicationDbContext : DbContext
                 .HasConstraintName("FK__Sections__Semest__339FAB6E");
         });
 
-        modelBuilder.Entity<Semester>(entity =>
-        {
+        modelBuilder.Entity<Semester>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Semester__3214EC07B09A45F8");
 
             entity.Property(e => e.Name).HasMaxLength(20);
         });
 
-        modelBuilder.Entity<Student>(entity =>
-        {
+        modelBuilder.Entity<Student>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Students__3214EC07D0C875BE");
 
             entity.Property(e => e.Email).HasMaxLength(100);

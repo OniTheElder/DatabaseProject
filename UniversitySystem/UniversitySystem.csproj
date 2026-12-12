@@ -7,11 +7,31 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="EFCore.BulkExtensions.SqlServer" Version="10.0.2" />
+      <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Services\Classes\" />
+      <Folder Include="Services\Interfaces\" />
+      <Folder Include="ViewModels\Account\" />
+      <Folder Include="ViewModels\Admin\" />
+      <Folder Include="ViewModels\Faculty\" />
+      <Folder Include="ViewModels\Shared\" />
+      <Folder Include="ViewModels\Student\" />
+      <Folder Include="Views\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <_ContentIncludedByDefault Remove="Views\Home\Index.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Home\Privacy.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Shared\Error.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Shared\_Layout.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Shared\_ValidationScriptsPartial.cshtml" />
     </ItemGroup>
 
 </Project>
