@@ -1,0 +1,95 @@
+@model ReportViewModel?
+@{ ViewData["Title"] = "Overview"; }
+@if (Model is null) {
+    <div class="page-head">
+        <div>
+            <p class="eyebrow"><b>01</b> / Admin</p>
+            <h1>Overview</h1>
+        </div>
+        <div class="actions"><a class="btn" asp-controller="Semesters" asp-action="Create">+ Create the first semester</a></div>
+    </div>
+    <div class="empty">There are no semesters yet.</div>
+    return;
+}
+@{
+    var maxDept = Math.Max(1, Model.ByDepartment.Select(d => d.Enrollments).DefaultIfEmpty(0).Max());
+    var maxBucket = Math.Max(1, Model.Distribution.Select(d => d.Count).DefaultIfEmpty(0).Max());
+}
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><b>01</b> / Admin</p>
+        <h1>@Model.SemesterName</h1>
+        <p class="lede">Enrollment, grades and capacity for the selected semester.</p>
+    </div>
+    <form class="actions" method="get">
+        <select name="semesterId" onchange="this.form.submit()" asp-items="Model.Semesters.Select(o => new SelectListItem(o.Text, o.Id.ToString(), o.Id == Model.SemesterId))"></select>
+    </form>
+</div>
+
+<div class="stats">
+    <div class="stat"><div class="n">@Model.Sections</div><div class="l">Sections</div></div>
+    <div class="stat"><div class="n">@Model.ByDepartment.Sum(d => d.Enrollments)</div><div class="l">Enrollments</div></div>
+    <div class="stat"><div class="n">@(Model.Totals.Average?.ToString("0.0") ?? "—")</div><div class="l">Average total · @Model.Totals.Graded graded</div></div>
+    <div class="stat hot"><div class="n">@Model.AtRisk.Count</div><div class="l">Students with GPA &lt; 2.0</div></div>
+</div>
+
+<div class="grid2">
+    <section class="block">
+        <h2>Enrollment by department <small>JOIN · GROUP BY</small></h2>
+        @if (Model.ByDepartment.Count == 0) { <div class="empty">No enrollments.</div> }
+        @foreach (var d in Model.ByDepartment) {
+            <div class="hbar">
+                <span>@d.Department</span>
+                <div class="track"><div class="fill" style="width:@(d.Enrollments * 100 / maxDept)%"></div></div>
+                <span class="num">@d.Enrollments</span>
+            </div>
+        }
+    </section>
+    <section class="block">
+        <h2>Grade distribution <small>GROUP BY · COUNT</small></h2>
+        <div class="vbars">
+            @foreach (var b in Model.Distribution) {
+                <div class="vbar @(b.Letter == "F" ? "F" : "")">
+                    <span class="c">@b.Count</span>
+                    <div class="fill" style="height:@(b.Count * 100 / maxBucket)%"></div>
+                </div>
+            }
+        </div>
+        <div class="vlabels">@foreach (var b in Model.Distribution) { <span>@b.Letter</span> }</div>
+        <p class="muted mono" style="font-size:.78rem">MIN @(Model.Totals.Min?.ToString("0.#") ?? "—") · AVG @(Model.Totals.Average?.ToString("0.#") ?? "—") · MAX @(Model.Totals.Max?.ToString("0.#") ?? "—")</p>
+    </section>
+</div>
+
+<div class="grid2">
+    <section class="block">
+        <h2>Nearly full sections <small>≥ 90% · HAVING</small></h2>
+        @if (Model.NearlyFull.Count == 0) { <div class="empty">No section is nearly full.</div> }
+        else {
+            <table>
+                <thead><tr><th>Section</th><th>Course</th><th class="num">Seats</th></tr></thead>
+                <tbody>
+                @foreach (var s in Model.NearlyFull) {
+                    <tr><td class="code">@s.Code</td><td>@s.CourseName</td><td class="num">@s.Enrolled/@s.Capacity</td></tr>
+                }
+                </tbody>
+            </table>
+        }
+    </section>
+    <section class="block">
+        <h2>At-risk students <small>cumulative GPA &lt; 2.0 · subquery</small></h2>
+        @if (Model.AtRisk.Count == 0) { <div class="empty">No students at risk.</div> }
+        else {
+            <table>
+                <thead><tr><th>Student</th><th>Department</th><th class="num">GPA</th></tr></thead>
+                <tbody>
+                @foreach (var s in Model.AtRisk) {
+                    <tr><td><b>@s.Name</b><span class="sub mono">@s.Id</span></td><td>@s.Department</td><td class="num accent">@s.Gpa.ToString("0.00")</td></tr>
+                }
+                </tbody>
+            </table>
+            <form method="post" asp-action="SendAdvisingAlerts" asp-route-semesterId="@Model.SemesterId" style="margin-top:1rem">
+                <button class="btn" type="submit">Send advising alerts (@Model.AtRisk.Count)</button>
+            </form>
+        }
+    </section>
+</div>

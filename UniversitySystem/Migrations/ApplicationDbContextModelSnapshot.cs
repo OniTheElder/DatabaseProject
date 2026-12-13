@@ -200,13 +200,13 @@ namespace UniversitySystem.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
-                    b.Property<int>("ProfessorId")
+                    b.Property<int?>("ProfessorId")
                         .HasColumnType("int");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("StudentId")
+                    b.Property<int?>("StudentId")
                         .HasColumnType("int");
 
                     b.Property<bool>("TwoFactorEnabled")
@@ -226,11 +226,18 @@ namespace UniversitySystem.Migrations
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
-                    b.HasIndex("ProfessorId");
+                    b.HasIndex("ProfessorId")
+                        .IsUnique()
+                        .HasFilter("[ProfessorId] IS NOT NULL");
 
-                    b.HasIndex("StudentId");
+                    b.HasIndex("StudentId")
+                        .IsUnique()
+                        .HasFilter("[StudentId] IS NOT NULL");
 
-                    b.ToTable("AspNetUsers", (string)null);
+                    b.ToTable("AspNetUsers", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_User_OneLink", "NOT (StudentId IS NOT NULL AND ProfessorId IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("UniversitySystem.Migrations.Alert", b =>
@@ -362,7 +369,12 @@ namespace UniversitySystem.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("Enrollments");
+                    b.ToTable("Enrollments", t =>
+                        {
+                            t.HasTrigger("trg_Enrollments_Count");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("UniversitySystem.Migrations.Grade", b =>
@@ -644,16 +656,14 @@ namespace UniversitySystem.Migrations
             modelBuilder.Entity("UniversitySystem.Data.ApplicationUser", b =>
                 {
                     b.HasOne("UniversitySystem.Migrations.Professor", "Professor")
-                        .WithMany()
-                        .HasForeignKey("ProfessorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithOne()
+                        .HasForeignKey("UniversitySystem.Data.ApplicationUser", "ProfessorId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("UniversitySystem.Migrations.Student", "Student")
-                        .WithMany()
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithOne()
+                        .HasForeignKey("UniversitySystem.Data.ApplicationUser", "StudentId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Professor");
 

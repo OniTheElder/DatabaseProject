@@ -1,0 +1,43 @@
+@model FormViewModel<SemesterInput>
+@{ var editing = Model.Id is not null; ViewData["Title"] = editing ? "Edit semester" : "New semester"; }
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><a asp-action="Index">Semesters</a> / @(editing ? "Edit" : "New")</p>
+        <h1>@ViewData["Title"]</h1>
+        <p class="lede">Students can register and drop between the registration dates.</p>
+    </div>
+</div>
+<form method="post" asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id">
+    <div asp-validation-summary="ModelOnly"></div>
+    <div class="fields">
+        <div class="field wide">
+            <label asp-for="Input.Name"></label>
+            <input asp-for="Input.Name" placeholder="Fall 2026" />
+            <span asp-validation-for="Input.Name"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.StartDate"></label>
+            <input asp-for="Input.StartDate" type="date" />
+            <span asp-validation-for="Input.StartDate"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.EndDate"></label>
+            <input asp-for="Input.EndDate" type="date" />
+            <span asp-validation-for="Input.EndDate"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.RegistrationStartDate"></label>
+            <input asp-for="Input.RegistrationStartDate" type="date" />
+            <span asp-validation-for="Input.RegistrationStartDate"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.RegistrationDeadline"></label>
+            <input asp-for="Input.RegistrationDeadline" type="date" />
+            <span asp-validation-for="Input.RegistrationDeadline"></span>
+        </div>
+        <div class="form-actions">
+            <button class="btn" type="submit">Save</button>
+            <a class="btn ghost" asp-action="Index">Cancel</a>
+        </div>
+    </div>
+</form>

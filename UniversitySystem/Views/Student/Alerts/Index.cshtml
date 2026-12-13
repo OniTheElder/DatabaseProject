@@ -1,0 +1,27 @@
+@model List<AlertItem>
+@{ ViewData["Title"] = "Alerts"; }
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Student</p>
+        <h1>Alerts</h1>
+        <p class="lede">@Model.Count(a => !a.IsRead) unread</p>
+    </div>
+    @if (Model.Any(a => !a.IsRead)) {
+        <form class="actions" method="post" asp-action="MarkAllRead"><button class="btn ghost" type="submit">Mark all as read</button></form>
+    }
+</div>
+@if (Model.Count == 0) {
+    <div class="empty">No alerts.</div>
+} else {
+    <ul class="alerts">
+        @foreach (var a in Model) {
+            <li class="@(a.IsRead ? "" : "unread")">
+                <span class="type">@a.AlertType<span class="sub">@a.CreateAt.ToString("dd MMM, HH:mm")</span></span>
+                <span>@a.Message</span>
+                @if (!a.IsRead) {
+                    <form method="post" asp-action="MarkRead" asp-route-id="@a.Id"><button class="btn ghost small" type="submit">Mark read</button></form>
+                } else { <span></span> }
+            </li>
+        }
+    </ul>
+}

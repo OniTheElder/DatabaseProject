@@ -1,0 +1,64 @@
+@model CatalogViewModel
+@{
+    ViewData["Title"] = "Register";
+    var back = Context.Request.Path + Context.Request.QueryString;
+    var deptId = ViewBag.DepartmentId as int?;
+}
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><b>●</b> @(Model.SemesterName ?? "Registration")</p>
+        <h1>Register</h1>
+        @if (Model.SemesterName is null) {
+            <p class="lede">No registration period is scheduled.</p>
+        } else if (Model.RegistrationOpen) {
+            <p class="lede">Registration is open until <b>@Model.Deadline?.ToString("dddd dd MMMM")</b>. You have @Model.Credits of @Model.MaxCredits credits.</p>
+        } else {
+            <p class="lede">Registration for @Model.SemesterName hasn't opened yet. You can browse the sections.</p>
+        }
+    </div>
+    <div class="actions"><a class="btn ghost" asp-controller="Timetable" asp-action="Index">My timetable</a></div>
+</div>
+@if (Model.SemesterName is not null) {
+    <form class="filters" method="get">
+        <input name="search" value="@ViewBag.Search" placeholder="Search course or professor" />
+        <select name="departmentId" asp-items="Model.Departments.Select(o => new SelectListItem(o.Text, o.Id.ToString(), o.Id == deptId))">
+            <option value="">All departments</option>
+        </select>
+        <button class="btn ghost" type="submit">Filter</button>
+    </form>
+    @if (Model.Sections.Items.Count == 0) {
+        <div class="empty">No sections match.</div>
+    } else {
+        <table>
+            <thead><tr><th>Section</th><th>Course</th><th>Professor</th><th>Schedule</th><th class="num">Credits</th><th class="num">Seats</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var s in Model.Sections.Items) {
+                var full = s.Enrolled >= s.Capacity;
+                var mine = Model.RegisteredSectionIds.Contains(s.SectionId);
+                <tr>
+                    <td class="code">@s.Code</td>
+                    <td><b>@s.CourseName</b><span class="sub">@s.Department</span></td>
+                    <td>@s.Professor</td>
+                    <td class="mono">@ScheduleParser.Display(s.Schedule)<span class="sub">@(s.Room ?? "")</span></td>
+                    <td class="num">@s.CreditHours</td>
+                    <td class="num">@(s.Capacity - s.Enrolled) left</td>
+                    <td class="end">
+                        @if (mine) {
+                            <span class="tag Registered">Registered</span>
+                        } else if (full) {
+                            <span class="tag full">Full</span>
+                        } else {
+                            <form class="inline" asp-controller="Enrollments" asp-action="Register" method="post">
+                                <input type="hidden" name="sectionId" value="@s.SectionId" />
+                                <input type="hidden" name="returnUrl" value="@back" />
+                                <button class="btn small" type="submit" disabled="@(!Model.RegistrationOpen)">Register</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <partial name="_Pager" model="Model.Sections" />
+    }
+}

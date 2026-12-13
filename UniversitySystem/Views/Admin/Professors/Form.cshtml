@@ -1,0 +1,74 @@
+@model FormViewModel<ProfessorInput>
+@{
+    var editing = Model.Id is not null;
+    ViewData["Title"] = editing ? "Edit professor" : "New professor";
+    var titles = new[] { "Professor", "Associate Professor", "Assistant Professor", "Lecturer" };
+}
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><a asp-action="Index">Professors</a> / @(editing ? "Edit" : "New")</p>
+        <h1>@ViewData["Title"]</h1>
+        @if (!editing) { <p class="lede">An account is created with this email and initial password.</p> }
+    </div>
+</div>
+<form method="post" asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id">
+    <div asp-validation-summary="ModelOnly"></div>
+    <div class="fields">
+        <div class="field">
+            <label asp-for="Input.FirstName"></label>
+            <input asp-for="Input.FirstName" />
+            <span asp-validation-for="Input.FirstName"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.LastName"></label>
+            <input asp-for="Input.LastName" />
+            <span asp-validation-for="Input.LastName"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.Email"></label>
+            <input asp-for="Input.Email" />
+            <span asp-validation-for="Input.Email"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.PhoneNumber"></label>
+            <input asp-for="Input.PhoneNumber" />
+            <span asp-validation-for="Input.PhoneNumber"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.Title"></label>
+            <select asp-for="Input.Title" asp-items="titles.Select(t => new SelectListItem(t, t))"></select>
+            <span asp-validation-for="Input.Title"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.HireDate"></label>
+            <input asp-for="Input.HireDate" type="date" />
+            <span asp-validation-for="Input.HireDate"></span>
+        </div>
+        <div class="field wide">
+            <label asp-for="Input.DepartmentId"></label>
+            <select asp-for="Input.DepartmentId" asp-items="Model.Departments"><option value="0">Choose…</option></select>
+            <span asp-validation-for="Input.DepartmentId"></span>
+        </div>
+        @if (!editing) {
+            <div class="field wide">
+                <label asp-for="Input.InitialPassword"></label>
+                <input asp-for="Input.InitialPassword" type="text" autocomplete="off" placeholder="e.g. Omar2026!" />
+                <span class="hint">8+ characters with upper and lower case, a digit and a symbol.</span>
+                <span asp-validation-for="Input.InitialPassword"></span>
+            </div>
+        }
+        <div class="form-actions">
+            <button class="btn" type="submit">Save</button>
+            <a class="btn ghost" asp-action="Index">Cancel</a>
+        </div>
+    </div>
+</form>
+@if (editing) {
+    <form class="panel" method="post" asp-action="ResetPassword" asp-route-id="@Model.Id">
+        <h2>Reset password</h2>
+        <div class="row">
+            <input name="newPassword" type="text" autocomplete="off" placeholder="New password" required minlength="8" />
+            <button class="btn" type="submit">Reset</button>
+        </div>
+    </form>
+}

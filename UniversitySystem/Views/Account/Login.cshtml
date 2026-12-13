@@ -1,0 +1,26 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Log in"; Layout = "_AuthLayout"; }
+<p class="eyebrow"><b>●</b> Sign in</p>
+<h2>Log in to your account</h2>
+<p class="muted" style="margin:0 0 2rem">Students, faculty and the registrar use the same page.</p>
+<form asp-action="Login" method="post">
+    <div asp-validation-summary="ModelOnly"></div>
+    <input type="hidden" asp-for="ReturnUrl" />
+    <div class="field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="username" autofocus />
+        <span asp-validation-for="Email"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" autocomplete="current-password" />
+        <span asp-validation-for="Password"></span>
+    </div>
+    <label class="check"><input asp-for="RememberMe" /> Keep me signed in</label>
+    <button class="btn" type="submit" style="width:100%;justify-content:center">Log in →</button>
+</form>
+<div class="demo">
+    Admin — admin@university.edu / Admin123!<br/>
+    Faculty — omar.nasser@university.edu / Omar2026!<br/>
+    Student — layla.mansour@student.university.edu / Layla2026!
+</div>

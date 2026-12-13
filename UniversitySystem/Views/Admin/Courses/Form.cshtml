@@ -1,0 +1,42 @@
+@model FormViewModel<CourseInput>
+@{ var editing = Model.Id is not null; ViewData["Title"] = editing ? "Edit course" : "New course"; }
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><a asp-action="Index">Courses</a> / @(editing ? "Edit" : "New")</p>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+</div>
+<form method="post" asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id">
+    <div asp-validation-summary="ModelOnly"></div>
+    <div class="fields">
+        <div class="field">
+            <label asp-for="Input.Code"></label>
+            <input asp-for="Input.Code" placeholder="CS305" />
+            <span asp-validation-for="Input.Code"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.CreditHours"></label>
+            <input asp-for="Input.CreditHours" min="1" max="6" />
+            <span asp-validation-for="Input.CreditHours"></span>
+        </div>
+        <div class="field wide">
+            <label asp-for="Input.Name"></label>
+            <input asp-for="Input.Name" />
+            <span asp-validation-for="Input.Name"></span>
+        </div>
+        <div class="field wide">
+            <label asp-for="Input.DepartmentId"></label>
+            <select asp-for="Input.DepartmentId" asp-items="Model.Departments"><option value="0">Choose…</option></select>
+            <span asp-validation-for="Input.DepartmentId"></span>
+        </div>
+        <div class="field wide">
+            <label asp-for="Input.Description"></label>
+            <textarea asp-for="Input.Description"></textarea>
+            <span asp-validation-for="Input.Description"></span>
+        </div>
+        <div class="form-actions">
+            <button class="btn" type="submit">Save</button>
+            <a class="btn ghost" asp-action="Index">Cancel</a>
+        </div>
+    </div>
+</form>

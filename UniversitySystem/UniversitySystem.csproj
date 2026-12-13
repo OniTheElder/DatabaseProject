@@ -7,6 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="AutoMapper" Version="15.1.4" />
       <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16">
@@ -19,9 +20,7 @@
       <Folder Include="Services\Classes\" />
       <Folder Include="Services\Interfaces\" />
       <Folder Include="ViewModels\Account\" />
-      <Folder Include="ViewModels\Admin\" />
       <Folder Include="ViewModels\Faculty\" />
-      <Folder Include="ViewModels\Student\" />
       <Folder Include="Views\" />
     </ItemGroup>
 

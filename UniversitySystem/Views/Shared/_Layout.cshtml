@@ -1,0 +1,60 @@
+@{
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string On(string a, string c) => a == area && c == controller ? "on" : "";
+    var role = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Faculty") ? "Faculty" : User.IsInRole("Student") ? "Student" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · University System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+@if (User.Identity?.IsAuthenticated == true) {
+    <header class="top">
+        <a class="brand" href="/"><i></i>UNIVERSITY&nbsp;SYSTEM</a>
+        <nav class="nav">
+            @if (role == "Admin") {
+                <a class="@On("Admin", "Reports")" asp-area="Admin" asp-controller="Reports" asp-action="Index">Overview</a>
+                <a class="@On("Admin", "Departments")" asp-area="Admin" asp-controller="Departments" asp-action="Index">Departments</a>
+                <a class="@On("Admin", "Courses")" asp-area="Admin" asp-controller="Courses" asp-action="Index">Courses</a>
+                <a class="@On("Admin", "Professors")" asp-area="Admin" asp-controller="Professors" asp-action="Index">Professors</a>
+                <a class="@On("Admin", "Students")" asp-area="Admin" asp-controller="Students" asp-action="Index">Students</a>
+                <a class="@On("Admin", "Semesters")" asp-area="Admin" asp-controller="Semesters" asp-action="Index">Semesters</a>
+                <a class="@On("Admin", "Sections")" asp-area="Admin" asp-controller="Sections" asp-action="Index">Sections</a>
+                <a class="@On("Admin", "Enrollments")" asp-area="Admin" asp-controller="Enrollments" asp-action="Index">Enrollments</a>
+            }
+            else if (role == "Faculty") {
+                <a class="@On("Faculty", "Sections")" asp-area="Faculty" asp-controller="Sections" asp-action="Index">My sections</a>
+            }
+            else if (role == "Student") {
+                <a class="@On("Student", "Timetable")" asp-area="Student" asp-controller="Timetable" asp-action="Index">Timetable</a>
+                <a class="@On("Student", "Catalog")" asp-area="Student" asp-controller="Catalog" asp-action="Index">Register</a>
+                <a class="@On("Student", "Grades")" asp-area="Student" asp-controller="Grades" asp-action="Index">Grades</a>
+                <a class="@On("Student", "Alerts")" asp-area="Student" asp-controller="Alerts" asp-action="Index">Alerts @await Component.InvokeAsync("AlertCount")</a>
+            }
+        </nav>
+        <div class="who">
+            <div>
+                <b>@User.FindFirst("FullName")?.Value</b>
+                <span class="muted mono">@role · @User.FindFirst("Department")?.Value</span>
+            </div>
+            <a asp-area="" asp-controller="Account" asp-action="ChangePassword">Password</a>
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                <button class="linkbtn" type="submit">Log out</button>
+            </form>
+        </div>
+    </header>
+}
+<main class="wrap">
+    <partial name="_Flash" />
+    @RenderBody()
+</main>
+</body>
+</html>

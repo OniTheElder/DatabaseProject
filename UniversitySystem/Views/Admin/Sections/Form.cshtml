@@ -1,0 +1,62 @@
+@model FormViewModel<SectionInput>
+@{ var editing = Model.Id is not null; ViewData["Title"] = editing ? "Edit section" : "New section"; }
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><a asp-action="Index" asp-route-semesterId="@Model.Input.SemesterId">Sections</a> / @(editing ? "Edit" : "New")</p>
+        <h1>@ViewData["Title"]</h1>
+        <p class="lede">The professor and the room can't be booked twice at the same time.</p>
+    </div>
+</div>
+<form method="post" asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id">
+    <div asp-validation-summary="ModelOnly"></div>
+    <div class="fields">
+        <div class="field wide">
+            <label asp-for="Input.SemesterId"></label>
+            <select asp-for="Input.SemesterId" asp-items="Model.Semesters"><option value="0">Choose…</option></select>
+            <span asp-validation-for="Input.SemesterId"></span>
+        </div>
+        <div class="field wide">
+            <label asp-for="Input.CourseId"></label>
+            <select asp-for="Input.CourseId" asp-items="Model.Courses"><option value="0">Choose…</option></select>
+            <span asp-validation-for="Input.CourseId"></span>
+        </div>
+        <div class="field wide">
+            <label asp-for="Input.ProfessorId"></label>
+            <select asp-for="Input.ProfessorId" asp-items="Model.Professors"><option value="0">Choose…</option></select>
+            <span asp-validation-for="Input.ProfessorId"></span>
+        </div>
+        <div class="field wide">
+            <span class="label">Days</span>
+            <div class="days">
+                @foreach (var d in ScheduleParser.AllDays) {
+                    <label><input type="checkbox" name="Input.Days" value="@d" checked="@Model.Input.Days.Contains(d)" />@d</label>
+                }
+            </div>
+            <span asp-validation-for="Input.Days"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.StartTime"></label>
+            <input asp-for="Input.StartTime" type="time" />
+            <span asp-validation-for="Input.StartTime"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.EndTime"></label>
+            <input asp-for="Input.EndTime" type="time" />
+            <span asp-validation-for="Input.EndTime"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.Room"></label>
+            <input asp-for="Input.Room" placeholder="B4-204" />
+            <span asp-validation-for="Input.Room"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.Capacity"></label>
+            <input asp-for="Input.Capacity" min="1" />
+            <span asp-validation-for="Input.Capacity"></span>
+        </div>
+        <div class="form-actions">
+            <button class="btn" type="submit">Save</button>
+            <a class="btn ghost" asp-action="Index" asp-route-semesterId="@Model.Input.SemesterId">Cancel</a>
+        </div>
+    </div>
+</form>

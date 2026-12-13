@@ -34,9 +34,15 @@ public partial class ApplicationDbContext
     
     protected override void OnModelCreating(ModelBuilder builder) {
         base.OnModelCreating(builder);
-        
-        
-        
+
+        builder.Entity<ApplicationUser>(u => {
+            u.HasOne(x => x.Student).WithOne().HasForeignKey<ApplicationUser>(x => x.StudentId)
+                .OnDelete(DeleteBehavior.Cascade);
+            u.HasOne(x => x.Professor).WithOne().HasForeignKey<ApplicationUser>(x => x.ProfessorId)
+                .OnDelete(DeleteBehavior.Cascade);
+            u.ToTable(t => t.HasCheckConstraint("CK_User_OneLink", "NOT (StudentId IS NOT NULL AND ProfessorId IS NOT NULL)"));
+        });
+
         builder.Entity<Alert>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Alerts__3214EC078B54D76B");
 
@@ -75,6 +81,7 @@ public partial class ApplicationDbContext
 
         builder.Entity<Enrollment>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Enrollme__3214EC077AE313B0");
+            entity.ToTable(tb => tb.HasTrigger("trg_Enrollments_Count"));
 
             entity.Property(e => e.Status)
                 .HasMaxLength(20)

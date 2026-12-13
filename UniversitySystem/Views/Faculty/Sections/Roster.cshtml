@@ -1,0 +1,31 @@
+@model RosterViewModel
+@{ ViewData["Title"] = "Roster " + Model.Code; }
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><a asp-action="Index">My sections</a> / @Model.SemesterName</p>
+        <h1>@Model.Code</h1>
+        <p class="lede">@Model.CourseName · @Model.Students.Count students</p>
+    </div>
+    <div class="actions"><a class="btn" asp-action="Grades" asp-route-id="@Model.SectionId">Enter grades</a></div>
+</div>
+@if (Model.Students.Count == 0) {
+    <div class="empty">No students yet.</div>
+} else {
+    <table>
+        <thead><tr><th>#</th><th>ID</th><th>Name</th><th>Email</th><th>Department</th><th class="num">Level</th><th>Status</th></tr></thead>
+        <tbody>
+        @for (var i = 0; i < Model.Students.Count; i++) {
+            var s = Model.Students[i];
+            <tr>
+                <td class="mono muted">@((i + 1).ToString("00"))</td>
+                <td class="code">@s.StudentId</td>
+                <td><b>@s.Name</b></td>
+                <td class="mono">@s.Email</td>
+                <td>@s.Department</td>
+                <td class="num">@(s.Level?.ToString() ?? "—")</td>
+                <td><span class="tag @s.Status">@s.Status</span></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

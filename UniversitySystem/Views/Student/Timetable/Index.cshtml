@@ -1,0 +1,75 @@
+@model TimetableViewModel?
+@{ ViewData["Title"] = "Timetable"; }
+@if (Model is null) {
+    <div class="page-head"><div><p class="eyebrow">Student</p><h1>Timetable</h1></div></div>
+    <div class="empty">No semester has been scheduled yet.</div>
+    return;
+}
+@{
+    const int firstHour = 8;
+    const double rowRem = 3.5;
+}
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><b>●</b> @Model.SemesterName</p>
+        <h1>Timetable</h1>
+        <p class="lede">@Model.Credits of @Model.MaxCredits credits · @Model.Entries.Count courses</p>
+    </div>
+    <form class="actions" method="get">
+        <select name="semesterId" onchange="this.form.submit()" asp-items="Model.Semesters.Select(o => new SelectListItem(o.Text, o.Id.ToString(), o.Id == Model.SemesterId))"></select>
+        <a class="btn" asp-controller="Catalog" asp-action="Index">+ Add courses</a>
+    </form>
+</div>
+
+<div class="tt">
+    <div class="hd"></div>
+    @foreach (var d in ScheduleParser.AllDays) { <div class="hd">@d</div> }
+    <div class="hours">
+        @for (var h = firstHour + 1; h < firstHour + 11; h++) {
+            <span style="top:@((h - firstHour) * rowRem)rem">@h.ToString("00"):00</span>
+        }
+    </div>
+    @foreach (var day in ScheduleParser.AllDays) {
+        <div class="day">
+            @foreach (var e in Model.Entries.Where(e => !string.IsNullOrWhiteSpace(e.Schedule))) {
+                var p = ScheduleParser.Parse(e.Schedule!);
+                if (!p.Days.Contains(day)) { continue; }
+                var top = (p.Start.ToTimeSpan().TotalHours - firstHour) * rowRem;
+                var height = (p.End - p.Start).TotalHours * rowRem;
+                <div class="slot" style="top:@(top.ToString(System.Globalization.CultureInfo.InvariantCulture))rem;height:@(height.ToString(System.Globalization.CultureInfo.InvariantCulture))rem">
+                    <b>@e.Code</b>@e.CourseName<span class="sub" style="color:#bbb">@e.Room · @p.Start.ToString("HH:mm")–@p.End.ToString("HH:mm")</span>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<section class="block" style="margin-top:2.5rem">
+    <h2>Registered courses <small>@(Model.CanDrop ? "drop allowed until the deadline" : "drop period closed")</small></h2>
+    @if (Model.Entries.Count == 0) {
+        <div class="empty">You're not registered in any course this semester.</div>
+    } else {
+        <table>
+            <thead><tr><th>Section</th><th>Course</th><th>Professor</th><th>Schedule</th><th>Room</th><th class="num">Credits</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var e in Model.Entries) {
+                <tr>
+                    <td class="code">@e.Code</td>
+                    <td><b>@e.CourseName</b></td>
+                    <td>@e.Professor</td>
+                    <td class="mono">@ScheduleParser.Display(e.Schedule)</td>
+                    <td class="mono">@(e.Room ?? "—")</td>
+                    <td class="num">@e.CreditHours</td>
+                    <td class="end">
+                        @if (Model.CanDrop) {
+                            <form class="inline" asp-controller="Enrollments" asp-action="Drop" asp-route-id="@e.EnrollmentId" method="post" onsubmit="return confirm('Drop @e.Code?')">
+                                <button class="btn danger small" type="submit">Drop</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</section>

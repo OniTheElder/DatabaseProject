@@ -1,0 +1,6 @@
+@if (TempData["Success"] is string ok && ok.Length > 0) {
+    <div class="flash ok"><span>Done</span><div>@ok</div></div>
+}
+@if (TempData["Error"] is string err && err.Length > 0) {
+    <div class="flash err"><span>Error</span><div>@err</div></div>
+}

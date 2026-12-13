@@ -1,0 +1,35 @@
+@model FacultySectionsViewModel
+@{ ViewData["Title"] = "My sections"; }
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Faculty</p>
+        <h1>My sections</h1>
+        <p class="lede">@Model.Sections.Count sections · @Model.Sections.Sum(s => s.Enrolled) students</p>
+    </div>
+    <form class="actions" method="get">
+        <select name="semesterId" onchange="this.form.submit()" asp-items="Model.Semesters.Select(o => new SelectListItem(o.Text, o.Id.ToString(), o.Id == Model.SemesterId))"></select>
+    </form>
+</div>
+@if (Model.Sections.Count == 0) {
+    <div class="empty">You don't teach any section this semester.</div>
+} else {
+    <table>
+        <thead><tr><th>Section</th><th>Course</th><th>Schedule</th><th>Room</th><th class="num">Students</th><th class="num">Published</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var s in Model.Sections) {
+            <tr>
+                <td class="code">@s.Code</td>
+                <td><b>@s.CourseName</b></td>
+                <td class="mono">@(s.Schedule ?? "TBA")</td>
+                <td class="mono">@(s.Room ?? "—")</td>
+                <td class="num">@s.Enrolled/@s.Capacity</td>
+                <td class="num">@s.Published/@s.Enrolled</td>
+                <td class="end">
+                    <a class="btn ghost small" asp-action="Roster" asp-route-id="@s.Id">Roster</a>
+                    <a class="btn small" asp-action="Grades" asp-route-id="@s.Id">Grades</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

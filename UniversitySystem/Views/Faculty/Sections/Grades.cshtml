@@ -1,0 +1,42 @@
+@model GradeSheetViewModel
+@{ ViewData["Title"] = "Grades " + Model.Code; }
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><a asp-action="Index">My sections</a> / @Model.SemesterName</p>
+        <h1>@Model.Code grades</h1>
+        <p class="lede">@Model.CourseName. <b>Save</b> keeps a draft students can't see. <b>Publish</b> gives a letter grade to every student with all three marks.</p>
+    </div>
+    <div class="actions"><a class="btn ghost" asp-action="Roster" asp-route-id="@Model.SectionId">Roster</a></div>
+</div>
+@if (Model.Rows.Count == 0) {
+    <div class="empty">No students in this section.</div>
+} else {
+    <form method="post" asp-action="Grades" asp-route-id="@Model.SectionId">
+        <div asp-validation-summary="All"></div>
+        <table class="marks">
+            <thead><tr><th>Student</th><th class="num">Coursework /40</th><th class="num">Midterm /25</th><th class="num">Final /35</th><th class="num">Total</th><th>Grade</th></tr></thead>
+            <tbody>
+            @for (var i = 0; i < Model.Rows.Count; i++) {
+                var r = Model.Rows[i];
+                var m = Model.Marks.FirstOrDefault(x => x.EnrollmentId == r.EnrollmentId) ?? new MarksInput { EnrollmentId = r.EnrollmentId };
+                <tr>
+                    <td><b>@r.Name</b><span class="sub mono">@r.StudentId</span><input type="hidden" name="Marks[@i].EnrollmentId" value="@r.EnrollmentId" /></td>
+                    <td class="num"><input name="Marks[@i].CourseWork" value="@m.CourseWork?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" type="number" step="0.25" min="0" max="40" /></td>
+                    <td class="num"><input name="Marks[@i].Midterm" value="@m.Midterm?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" type="number" step="0.25" min="0" max="25" /></td>
+                    <td class="num"><input name="Marks[@i].FinalExam" value="@m.FinalExam?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" type="number" step="0.25" min="0" max="35" /></td>
+                    <td class="num"><b>@(r.Total?.ToString("0.##") ?? "—")</b></td>
+                    <td>
+                        @if (r.LetterGrade is not null) { <span class="letter @r.LetterGrade">@r.LetterGrade</span> }
+                        else if (r.Total is not null) { <span class="tag draft">Draft</span> }
+                        else { <span class="muted">—</span> }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <div class="form-actions" style="margin-top:1rem">
+            <button class="btn ghost" type="submit" name="publish" value="false">Save draft</button>
+            <button class="btn" type="submit" name="publish" value="true" onclick="return confirm('Publish grades? Students will be notified.')">Publish grades</button>
+        </div>
+    </form>
+}

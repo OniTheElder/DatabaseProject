@@ -1,0 +1,50 @@
+@model StudentGradesViewModel
+@{
+    ViewData["Title"] = "Grades";
+    var pct = Model.CreditsRequired == 0 ? 0 : Math.Min(100, Model.CreditsEarned * 100 / Model.CreditsRequired);
+}
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Student</p>
+        <h1>Grades</h1>
+        <p class="lede">Marks appear once your professor publishes them.</p>
+    </div>
+</div>
+<div class="stats" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat @(Model.Cgpa < 2 ? "hot" : "")"><div class="n">@(Model.Cgpa?.ToString("0.00") ?? "—")</div><div class="l">Cumulative GPA</div></div>
+    <div class="stat"><div class="n">@Model.CreditsEarned</div><div class="l">Credits earned</div></div>
+    <div class="stat">
+        <div class="n">@pct%</div><div class="l">of @Model.CreditsRequired credits to graduate</div>
+        <div class="progress"><div style="width:@pct%"></div></div>
+    </div>
+</div>
+@if (Model.Terms.Count == 0) {
+    <div class="empty">No courses yet.</div>
+}
+@foreach (var t in Model.Terms) {
+    <section class="term">
+        <div class="term-head">
+            <h2>@t.SemesterName</h2>
+            <span class="mono">Term GPA <b>@(t.Gpa?.ToString("0.00") ?? "—")</b></span>
+        </div>
+        <table>
+            <thead><tr><th>Course</th><th class="num">Credits</th><th class="num">Coursework /40</th><th class="num">Midterm /25</th><th class="num">Final /35</th><th class="num">Total</th><th>Grade</th></tr></thead>
+            <tbody>
+            @foreach (var l in t.Lines) {
+                <tr>
+                    <td><span class="code">@l.CourseCode</span> @l.CourseName</td>
+                    <td class="num">@l.CreditHours</td>
+                    <td class="num">@(l.CourseWork?.ToString("0.##") ?? "—")</td>
+                    <td class="num">@(l.Midterm?.ToString("0.##") ?? "—")</td>
+                    <td class="num">@(l.FinalExam?.ToString("0.##") ?? "—")</td>
+                    <td class="num"><b>@(l.Total?.ToString("0.##") ?? "—")</b></td>
+                    <td>
+                        @if (l.LetterGrade is null) { <span class="tag draft">In progress</span> }
+                        else { <span class="letter @l.LetterGrade">@l.LetterGrade</span> }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+}

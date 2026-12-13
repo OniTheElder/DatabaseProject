@@ -1,0 +1,22 @@
+@model IPaged
+@{
+    string Link(int p) {
+        var q = Context.Request.Query.Where(kv => kv.Key != "page").Select(kv => $"{kv.Key}={Uri.EscapeDataString(kv.Value.ToString())}").ToList();
+        q.Add($"page={p}");
+        return Context.Request.Path + "?" + string.Join("&", q);
+    }
+    var from = Math.Max(1, Model.Page - 2);
+    var to = Math.Min(Model.TotalPages, Model.Page + 2);
+}
+<div class="pager">
+    <span class="muted mono">@Model.FirstItemNumber–@Model.LastItemNumber of @Model.TotalCount</span>
+    @if (Model.TotalPages > 1) {
+        <nav>
+            @if (Model.Page > 1) { <a href="@Link(Model.Page - 1)">←</a> }
+            @for (var p = from; p <= to; p++) {
+                if (p == Model.Page) { <span class="cur">@p</span> } else { <a href="@Link(p)">@p</a> }
+            }
+            @if (Model.Page < Model.TotalPages) { <a href="@Link(Model.Page + 1)">→</a> }
+        </nav>
+    }
+</div>

@@ -1,0 +1,35 @@
+@model ListViewModel<SemesterRow>
+@{ ViewData["Title"] = "Semesters"; }
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><b>06</b> / Admin</p>
+        <h1>Semesters</h1>
+    </div>
+    <div class="actions"><a class="btn" asp-action="Create">+ New semester</a></div>
+</div>
+@if (Model.Data.Items.Count == 0) {
+    <div class="empty">No semesters yet.</div>
+} else {
+    <table>
+        <thead><tr><th>Name</th><th>Phase</th><th>Classes</th><th>Registration</th><th class="num">Sections</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var s in Model.Data.Items) {
+            <tr>
+                <td><b>@s.Name</b></td>
+                <td><span class="tag @(s.Phase == "Registration open" ? "open" : "")">@s.Phase</span></td>
+                <td class="mono">@s.StartDate.ToString("dd MMM yyyy") → @s.EndDate.ToString("dd MMM yyyy")</td>
+                <td class="mono">@s.RegistrationStartDate.ToString("dd MMM") → @s.RegistrationDeadline.ToString("dd MMM")</td>
+                <td class="num">@s.Sections</td>
+                <td class="end">
+                    <a class="btn ghost small" asp-controller="Sections" asp-action="Index" asp-route-semesterId="@s.Id">Sections</a>
+                    <a class="btn ghost small" asp-action="Edit" asp-route-id="@s.Id">Edit</a>
+                    <form class="inline" asp-action="Delete" asp-route-id="@s.Id" method="post" onsubmit="return confirm('Delete @s.Name?')">
+                        <button class="btn danger small" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <partial name="_Pager" model="Model.Data" />
+}

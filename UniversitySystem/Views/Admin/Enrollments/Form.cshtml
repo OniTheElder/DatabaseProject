@@ -1,0 +1,28 @@
+@model FormViewModel<EnrollmentInput>
+@{ ViewData["Title"] = "Enroll a student"; }
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><a asp-action="Index">Enrollments</a> / New</p>
+        <h1>Enroll a student</h1>
+        <p class="lede">Same checks as student registration (capacity, clashes, credit limit), except the registration dates.</p>
+    </div>
+</div>
+<form method="post" asp-action="Create">
+    <div asp-validation-summary="ModelOnly"></div>
+    <div class="fields">
+        <div class="field wide">
+            <label asp-for="Input.StudentId"></label>
+            <select asp-for="Input.StudentId" asp-items="Model.Students"><option value="0">Choose…</option></select>
+            <span asp-validation-for="Input.StudentId"></span>
+        </div>
+        <div class="field wide">
+            <label asp-for="Input.SectionId"></label>
+            <select asp-for="Input.SectionId" asp-items="Model.Sections"><option value="0">Choose…</option></select>
+            <span asp-validation-for="Input.SectionId"></span>
+        </div>
+        <div class="form-actions">
+            <button class="btn" type="submit">Enroll</button>
+            <a class="btn ghost" asp-action="Index">Cancel</a>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,59 @@
+@model ListViewModel<EnrollmentRow>
+@{
+    ViewData["Title"] = "Enrollments";
+    var back = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><b>08</b> / Admin</p>
+        <h1>Enrollments</h1>
+    </div>
+    <div class="actions"><a class="btn" asp-action="Create">+ Enroll a student</a></div>
+</div>
+<form class="filters" method="get">
+    <input name="search" value="@Model.Search" placeholder="Student id, name or course" />
+    <select name="semesterId" asp-items="Model.Semesters.Select(i => { i.Selected = i.Value == Model.SemesterId?.ToString(); return i; })">
+        <option value="">All semesters</option>
+    </select>
+    <select name="status" style="min-width:9rem">
+        <option value="">All statuses</option>
+        @foreach (var st in new[] { "Registered", "Dropped", "Completed" }) {
+            <option value="@st" selected="@(Model.Status == st)">@st</option>
+        }
+    </select>
+    <button class="btn ghost" type="submit">Filter</button>
+</form>
+@if (Model.Data.Items.Count == 0) {
+    <div class="empty">No enrollments found.</div>
+} else {
+    <table>
+        <thead><tr><th>Student</th><th>Section</th><th>Semester</th><th>Date</th><th>Status</th><th>Grade</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var e in Model.Data.Items) {
+            <tr>
+                <td><b>@e.StudentName</b><span class="sub mono">@e.StudentId</span></td>
+                <td><span class="code">@e.SectionCode</span><span class="sub">@e.CourseName</span></td>
+                <td>@e.Semester</td>
+                <td class="mono">@e.EnrollDate.ToString("dd MMM yyyy")</td>
+                <td><span class="tag @e.Status">@e.Status</span></td>
+                <td class="letter @e.LetterGrade">@(e.LetterGrade ?? "—")</td>
+                <td class="end">
+                    <form class="inline" asp-action="ChangeStatus" asp-route-id="@e.Id" method="post">
+                        <input type="hidden" name="returnUrl" value="@back" />
+                        <select name="status" onchange="this.form.submit()" style="width:auto;padding:.3rem .4rem;font-size:.8rem">
+                            @foreach (var st in new[] { "Registered", "Dropped", "Completed" }) {
+                                <option value="@st" selected="@(e.Status == st)">@st</option>
+                            }
+                        </select>
+                    </form>
+                    <form class="inline" asp-action="Delete" asp-route-id="@e.Id" method="post" onsubmit="return confirm('Delete this enrollment and its grade?')">
+                        <input type="hidden" name="returnUrl" value="@back" />
+                        <button class="btn danger small" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <partial name="_Pager" model="Model.Data" />
+}

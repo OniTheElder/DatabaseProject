@@ -1,0 +1,44 @@
+@model ListViewModel<SectionRow>
+@{ ViewData["Title"] = "Sections"; }
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><b>07</b> / Admin</p>
+        <h1>Sections</h1>
+    </div>
+    <div class="actions"><a class="btn" asp-action="Create" asp-route-semesterId="@Model.SemesterId">+ New section</a></div>
+</div>
+<form class="filters" method="get">
+    <select name="semesterId" asp-items="Model.Semesters.Select(i => { i.Selected = i.Value == Model.SemesterId?.ToString(); return i; })"></select>
+    <input name="search" value="@Model.Search" placeholder="Search course, professor or room" />
+    <button class="btn ghost" type="submit">Filter</button>
+</form>
+@if (Model.Data.Items.Count == 0) {
+    <div class="empty">No sections in this semester.</div>
+} else {
+    <table>
+        <thead><tr><th>Section</th><th>Course</th><th>Professor</th><th>Schedule</th><th>Room</th><th class="num">Seats</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var s in Model.Data.Items) {
+            <tr>
+                <td class="code">@s.Code</td>
+                <td><b>@s.CourseName</b></td>
+                <td>@s.Professor</td>
+                <td class="mono">@(s.Schedule ?? "TBA")</td>
+                <td class="mono">@(s.Room ?? "—")</td>
+                <td class="num">
+                    @s.Enrolled/@s.Capacity
+                    @if (s.Enrolled >= s.Capacity) { <span class="tag full">Full</span> }
+                </td>
+                <td class="end">
+                    <a class="btn ghost small" asp-controller="Enrollments" asp-action="Index" asp-route-search="@s.CourseName" asp-route-semesterId="@Model.SemesterId">Students</a>
+                    <a class="btn ghost small" asp-action="Edit" asp-route-id="@s.Id">Edit</a>
+                    <form class="inline" asp-action="Delete" asp-route-id="@s.Id" asp-route-semesterId="@Model.SemesterId" method="post" onsubmit="return confirm('Delete @s.Code?')">
+                        <button class="btn danger small" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <partial name="_Pager" model="Model.Data" />
+}
