@@ -1,5 +1,5 @@
 namespace UniversitySystem.Repositories.Interfaces;
 
-public interface IAccountRepository {
+public interface IUnitOfWork {
     
 }

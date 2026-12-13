@@ -18,8 +18,8 @@ public class Program {
             .AddIdentity<ApplicationUser, IdentityRole<int>>(o => {
                 o.User.RequireUniqueEmail = true;
                 o.Password.RequiredLength = 8;
-                o.Password.RequireNonAlphanumeric = false;       
-                o.Lockout.MaxFailedAccessAttempts = 5;       
+                o.Password.RequireNonAlphanumeric = true;       
+                o.Lockout.MaxFailedAccessAttempts = 3;       
                 o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
             })
             .AddEntityFrameworkStores<ApplicationDbContext>()       
@@ -35,9 +35,10 @@ public class Program {
         var app = builder.Build();
 
         if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/Account/Error");
+        
         app.UseStaticFiles();
         app.UseRouting();
-        app.UseAuthentication();   // must be BEFORE UseAuthorization
+        app.UseAuthentication();
         app.UseAuthorization();
 
         app.MapControllerRoute("areas",   "{area:exists}/{controller}/{action=Index}/{id?}");

@@ -21,7 +21,6 @@
       <Folder Include="ViewModels\Account\" />
       <Folder Include="ViewModels\Admin\" />
       <Folder Include="ViewModels\Faculty\" />
-      <Folder Include="ViewModels\Shared\" />
       <Folder Include="ViewModels\Student\" />
       <Folder Include="Views\" />
     </ItemGroup>

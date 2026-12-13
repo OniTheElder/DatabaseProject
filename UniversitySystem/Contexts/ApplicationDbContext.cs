@@ -32,9 +32,12 @@ public partial class ApplicationDbContext
         : base(options) {
     }
     
-    protected override void OnModelCreating(ModelBuilder modelBuilder) {
-        base.OnModelCreating(modelBuilder);
-        modelBuilder.Entity<Alert>(entity => {
+    protected override void OnModelCreating(ModelBuilder builder) {
+        base.OnModelCreating(builder);
+        
+        
+        
+        builder.Entity<Alert>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Alerts__3214EC078B54D76B");
 
             entity.Property(e => e.AlertType).HasMaxLength(100);
@@ -47,7 +50,7 @@ public partial class ApplicationDbContext
                 .HasConstraintName("FK__Alerts__StudentI__2A164134");
         });
 
-        modelBuilder.Entity<Course>(entity => {
+        builder.Entity<Course>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Courses__3214EC078F845D10");
 
             entity.Property(e => e.Code).HasMaxLength(10);
@@ -60,7 +63,7 @@ public partial class ApplicationDbContext
                 .HasConstraintName("FK__Courses__Departm__2CF2ADDF");
         });
 
-        modelBuilder.Entity<Department>(entity => {
+        builder.Entity<Department>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Departme__3214EC07089839B6");
 
             entity.Property(e => e.Building).HasMaxLength(50);
@@ -70,7 +73,7 @@ public partial class ApplicationDbContext
                 .IsUnicode(false);
         });
 
-        modelBuilder.Entity<Enrollment>(entity => {
+        builder.Entity<Enrollment>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Enrollme__3214EC077AE313B0");
 
             entity.Property(e => e.Status)
@@ -88,7 +91,7 @@ public partial class ApplicationDbContext
                 .HasConstraintName("FK__Enrollmen__Stude__37703C52");
         });
 
-        modelBuilder.Entity<Grade>(entity => {
+        builder.Entity<Grade>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Grades__3214EC07447C2162");
 
             entity.Property(e => e.CourseWork).HasColumnType("decimal(5, 2)");
@@ -106,7 +109,7 @@ public partial class ApplicationDbContext
                 .HasConstraintName("FK__Grades__Enrollme__3B40CD36");
         });
 
-        modelBuilder.Entity<Professor>(entity => {
+        builder.Entity<Professor>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Professo__3214EC07FE84062A");
 
             entity.HasIndex(e => e.PhoneNumber, "UQ__Professo__85FB4E38523CB2F9").IsUnique();
@@ -125,7 +128,7 @@ public partial class ApplicationDbContext
                 .HasConstraintName("FK__Professor__Depar__2180FB33");
         });
 
-        modelBuilder.Entity<Section>(entity => {
+        builder.Entity<Section>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Sections__3214EC0749AD65AA");
 
             entity.Property(e => e.EnrolledCount).HasDefaultValue(0);
@@ -152,13 +155,13 @@ public partial class ApplicationDbContext
                 .HasConstraintName("FK__Sections__Semest__339FAB6E");
         });
 
-        modelBuilder.Entity<Semester>(entity => {
+        builder.Entity<Semester>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Semester__3214EC07B09A45F8");
 
             entity.Property(e => e.Name).HasMaxLength(20);
         });
 
-        modelBuilder.Entity<Student>(entity => {
+        builder.Entity<Student>(entity => {
             entity.HasKey(e => e.Id).HasName("PK__Students__3214EC07D0C875BE");
 
             entity.Property(e => e.Email).HasMaxLength(100);
@@ -178,7 +181,7 @@ public partial class ApplicationDbContext
                 .HasConstraintName("FK__Students__Depart__245D67DE");
         });
 
-        OnModelCreatingPartial(modelBuilder);
+        OnModelCreatingPartial(builder);
     }
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
